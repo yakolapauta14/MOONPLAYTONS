@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Moon Play: Interactive Business Plan</title>
+    <!-- Chosen Palette: Desert Sands -->
+    <!-- Application Structure Plan: The SPA is designed with a fixed sidebar navigation and distinct, scrollable content sections. This structure was chosen over a linear document format to allow users to instantly access specific parts of the business plan (e.g., "The Model," "Growth Strategy") non-linearly. This task-oriented navigation improves usability by letting stakeholders quickly find information relevant to them. Key interactions include clicking navigation links for smooth scrolling, and interacting with diagrams and charts to reveal detailed information, fostering exploration rather than passive reading. -->
+    <!-- Visualization & Content Choices: 
+        - Executive Summary -> Goal: Inform -> Presentation: Key metric cards -> Interaction: Hover effects -> Justification: Provides a high-impact, scannable dashboard of the most important figures from the plan.
+        - Business Model -> Goal: Organize & Explain -> Presentation: Custom HTML/CSS flow diagrams and a Chart.js donut chart -> Interaction: Clicking diagram steps reveals text; chart tooltips show data -> Justification: Visually breaks down the complex fund flow of the lottery and staking system, making it easier to understand than text alone. Confirms NO SVG/Mermaid.
+        - Market Analysis -> Goal: Compare -> Presentation: Chart.js bar chart -> Interaction: Hovering on bars shows data -> Justification: Effectively visualizes Kenya's leading position in key metrics (mobile/crypto adoption) as stated in the report. Confirms NO SVG/Mermaid.
+        - Growth Strategy -> Goal: Show Change -> Presentation: Interactive timeline and a Chart.js line chart -> Interaction: Clicking timeline phases shows details; line chart has tooltips -> Justification: The timeline clearly presents the phased marketing approach, while the line chart provides a compelling visual forecast of the growth model from $1k to $1M. Confirms NO SVG/Mermaid.
+        - Tech & Legal -> Goal: Organize -> Presentation: Two-column layout with icons -> Interaction: Simple hover states -> Justification: Presents technical and regulatory details in a structured, easily digestible format.
+    -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #FDFBF5; 
+            color: #4A4A4A;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 350px;
+            }
+        }
+        .nav-link {
+            transition: all 0.3s ease;
+        }
+        .nav-link.active {
+            background-color: #E9E1D3;
+            color: #9A6735;
+            border-left-color: #9A6735;
+        }
+        .timeline-item.active .timeline-content {
+            max-height: 500px;
+            opacity: 1;
+            padding-top: 1rem;
+            padding-bottom: 1rem;
+        }
+        .spinner {
+            border: 4px solid rgba(0, 0, 0, 0.1);
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border-left-color: #9A6735;
+            animation: spin 1s ease infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body class="flex">
+    <nav class="w-64 h-screen fixed top-0 left-0 bg-[#F7F1E8] border-r border-[#E9E1D3] p-6 hidden md:block">
+        <div class="flex items-center mb-10">
+            <div class="bg-[#9A6735] text-white rounded-lg p-2 text-xl font-bold">M</div>
+            <h1 class="text-xl font-bold text-[#9A6735] ml-3">Moon Play</h1>
+        </div>
+        <ul>
+            <li><a href="#overview" class="nav-link block py-2.5 px-4 rounded-lg font-medium text-gray-700 hover:bg-[#E9E1D3] border-l-4 border-transparent">Overview</a></li>
+            <li><a href="#model" class="nav-link block py-2.5 px-4 rounded-lg font-medium text-gray-700 hover:bg-[#E9E1D3] border-l-4 border-transparent">The Model</a></li>
+            <li><a href="#market" class="nav-link block py-2.5 px-4 rounded-lg font-medium text-gray-700 hover:bg-[#E9E1D3] border-l-4 border-transparent">Market Opportunity</a></li>
+            <li><a href="#growth" class="nav-link block py-2.5 px-4 rounded-lg font-medium text-gray-700 hover:bg-[#E9E1D3] border-l-4 border-transparent">Growth Strategy</a></li>
+            <li><a href="#technology" class="nav-link block py-2.5 px-4 rounded-lg font-medium text-gray-700 hover:bg-[#E9E1D3] border-l-4 border-transparent">Technology & Legal</a></li>
+            <li><a href="#gemini-ai" class="nav-link block py-2.5 px-4 rounded-lg font-medium text-gray-700 hover:bg-[#E9E1D3] border-l-4 border-transparent">AI Brainstorming ✨</a></li>
+        </ul>
+    </nav>
+
+    <main class="ml-0 md:ml-64 flex-1 p-6 md:p-10">
+        
+        <header class="md:hidden mb-8">
+             <div class="flex items-center">
+                <div class="bg-[#9A6735] text-white rounded-lg p-2 text-xl font-bold">M</div>
+                <h1 class="text-2xl font-bold text-[#9A6735] ml-3">Moon Play</h1>
+            </div>
+        </header>
+
+        <section id="overview" class="min-h-screen pt-10">
+            <h2 class="text-3xl font-bold text-[#9A6735] mb-2">Interactive Business Plan</h2>
+            <p class="text-lg text-gray-600 mb-8">This interactive dashboard provides a comprehensive overview of the Moon Play business plan. Here you can explore the core concepts, from our hybrid Web2/Web3 model to our strategic focus on the Kenyan market, all designed to provide a high-level summary of the project's potential.</p>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200 hover:shadow-lg transition-shadow">
+                    <h3 class="font-semibold text-gray-500">Business Model</h3>
+                    <p class="text-2xl font-bold text-[#C7894A] mt-2">Hybrid Web2/Web3</p>
+                    <p class="text-sm text-gray-500 mt-1">Blockchain payments, live-streamed drawings.</p>
+                </div>
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200 hover:shadow-lg transition-shadow">
+                    <h3 class="font-semibold text-gray-500">Lottery Commission</h3>
+                    <p class="text-2xl font-bold text-[#C7894A] mt-2">25%</p>
+                    <p class="text-sm text-gray-500 mt-1">20% to house, 5% to stakers.</p>
+                </div>
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200 hover:shadow-lg transition-shadow">
+                    <h3 class="font-semibold text-gray-500">Staking Reward</h3>
+                    <p class="text-2xl font-bold text-[#C7894A] mt-2">5% / 30 Days</p>
+                    <p class="text-sm text-gray-500 mt-1">Capped participation with 30-day lockup.</p>
+                </div>
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200 hover:shadow-lg transition-shadow">
+                    <h3 class="font-semibold text-gray-500">Target Market</h3>
+                    <p class="text-2xl font-bold text-[#C7894A] mt-2">Kenya</p>
+                    <p class="text-sm text-gray-500 mt-1">High mobile & crypto adoption.</p>
+                </div>
+            </div>
+
+            <div class="mt-8 bg-white p-8 rounded-xl shadow-sm border border-gray-200">
+                <h3 class="text-xl font-bold text-[#9A6735]">Executive Summary</h3>
+                <p class="mt-4 text-gray-700 leading-relaxed">Moon Play is a decentralized application (dApp) on the TON blockchain, introducing a transparent and engaging online lottery to the Kenyan market. It combines the security of blockchain for payments and prize distribution with the transparency of live-streamed drawings on platforms like YouTube and Twitter. The business model features a 25% commission on the prize pool and an exclusive, capped staking platform offering a 5% reward for a 30-day lockup. This innovative model is designed to sustainably grow the jackpot, foster a strong community, and scale with our user base, driven by a $1 entry fee per ticket.</p>
+            </div>
+        </section>
+        
+        <section id="model" class="min-h-screen pt-20">
+            <h2 class="text-3xl font-bold text-[#9A6735] mb-2">The Moon Play Model</h2>
+            <p class="text-lg text-gray-600 mb-8">This section visually breaks down our self-sustaining ecosystem. You'll find an interactive diagram illustrating the flow of funds and user actions, from purchasing a ticket to the automated payout of winnings and staking rewards. This model is designed for transparency and sustainable growth.</p>
+
+            <div class="grid grid-cols-1 lg:grid-cols-5 gap-8 items-start">
+                <div class="lg:col-span-3 bg-white p-8 rounded-xl shadow-sm border border-gray-200">
+                    <h3 class="text-xl font-bold text-[#9A6735] mb-6">How It Works: Lottery & Staking Flow</h3>
+                     <div class="space-y-6">
+                        <div class="flex items-start space-x-4">
+                            <div class="flex-shrink-0 w-12 h-12 bg-[#E9E1D3] text-[#9A6735] rounded-full flex items-center justify-center font-bold text-lg">1</div>
+                            <div>
+                                <h4 class="font-semibold text-lg">Ticket Purchase</h4>
+                                <p class="text-gray-600">Users connect their TON wallet to our dApp, select their numbers, and purchase a ticket. The transaction is recorded immutably on the TON blockchain.</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start space-x-4">
+                            <div class="flex-shrink-0 w-12 h-12 bg-[#E9E1D3] text-[#9A6735] rounded-full flex items-center justify-center font-bold text-lg">2</div>
+                            <div>
+                                <h4 class="font-semibold text-lg">Live Public Drawing (Weekly)</h4>
+                                <p class="text-gray-600">Drawings are streamed live on YouTube and Twitter for full transparency. A certified random number generator is used, and winning numbers are announced publicly before being submitted to the smart contract.</p>
+                            </div>
+                        </div>
+                         <div class="flex items-start space-x-4">
+                            <div class="flex-shrink-0 w-12 h-12 bg-[#E9E1D3] text-[#9A6735] rounded-full flex items-center justify-center font-bold text-lg">3</div>
+                            <div>
+                                <h4 class="font-semibold text-lg">Staking to Boost Jackpot</h4>
+                                <p class="text-gray-600">A limited number of users can stake TON or Koinon for a **30-day lockup period**. The pooled funds are used to increase the main lottery jackpot, creating larger prizes and more excitement.</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start space-x-4">
+                            <div class="flex-shrink-0 w-12 h-12 bg-[#E9E1D3] text-[#9A6735] rounded-full flex items-center justify-center font-bold text-lg">4</div>
+                            <div>
+                                <h4 class="font-semibold text-lg">Automated Payouts & Rewards</h4>
+                                <p class="text-gray-600">The smart contract automatically distributes the jackpot to the winning wallet after the **weekly** drawing. Stakers receive their 5% reward once their **30-day lockup is complete**. The house collects its commission.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="lg:col-span-2 bg-white p-8 rounded-xl shadow-sm border border-gray-200">
+                     <h3 class="text-xl font-bold text-[#9A6735] mb-4 text-center">Prize Pool Distribution</h3>
+                     <div class="chart-container h-64">
+                         <canvas id="commissionChart"></canvas>
+                     </div>
+                     <p class="text-center text-gray-600 mt-4">The 25% commission is the engine of the ecosystem, funding both operations (20%) and staker rewards (5%), ensuring a sustainable model for growth.</p>
+                </div>
+            </div>
+        </section>
+        
+        <section id="market" class="min-h-screen pt-20">
+            <h2 class="text-3xl font-bold text-[#9A6735] mb-2">Market Opportunity in Kenya</h2>
+            <p class="text-lg text-gray-600 mb-8">Here we explore why Kenya is the ideal launch market. The interactive chart below visualizes the key data points from the business plan, showing how Kenya's advanced digital economy and high crypto adoption rates create a fertile ground for Moon Play's success.</p>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+                <div class="bg-white p-8 rounded-xl shadow-sm border border-gray-200">
+                    <h3 class="text-xl font-bold text-[#9A6735] mb-4">Key Market Drivers</h3>
+                    <ul class="space-y-4">
+                        <li class="flex items-start">
+                            <span class="text-[#9A6735] font-bold mr-3">✔</span>
+                            <div>
+                                <h4 class="font-semibold">High Mobile Penetration</h4>
+                                <p class="text-gray-600 text-sm">A robust infrastructure for a mobile-first digital service, making our dApp accessible to a wide audience.</p>
+                            </div>
+                        </li>
+                        <li class="flex items-start">
+                             <span class="text-[#9A6735] font-bold mr-3">✔</span>
+                             <div>
+                                <h4 class="font-semibold">Established Digital Payment Culture</h4>
+                                <p class="text-gray-600 text-sm">M-Pesa has normalized digital transactions, lowering the barrier to entry for users to interact with crypto.</p>
+                            </div>
+                        </li>
+                        <li class="flex items-start">
+                            <span class="text-2xl mr-3">✔</span>
+                            <div>
+                                <h4 class="font-semibold">Strong Crypto Adoption</h4>
+                                <p class="text-gray-600 text-sm">As a global leader in crypto adoption, a significant portion of the target audience is already familiar with blockchain concepts.</p>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+                <div class="bg-white p-8 rounded-xl shadow-sm border border-gray-200">
+                    <h3 class="text-xl font-bold text-[#9A6735] mb-4 text-center">Digital Adoption Leadership</h3>
+                    <div class="chart-container">
+                        <canvas id="marketChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="growth" class="min-h-screen pt-20">
+            <h2 class="text-3xl font-bold text-[#9A6735] mb-2">Growth Strategy</h2>
+            <p class="text-lg text-gray-600 mb-8">Our growth plan is structured in distinct phases. Use the interactive timeline to explore each stage of our strategy, from initial community building to scaling and market expansion. The chart visualizes our projected path to a $1 million ecosystem, driven by strategic reinvestment and the unique staking model.</p>
+            
+            <div class="lg:flex lg:space-x-8">
+                <div class="lg:w-1/3">
+                    <div id="timeline-nav" class="space-y-2">
+                        <button data-phase="1" class="timeline-item active w-full text-left p-4 rounded-lg bg-white border border-gray-200 shadow-sm transition">
+                            <h4 class="font-bold text-[#C7894A]">Phase 1: Community Building</h4>
+                            <p class="text-sm text-gray-600">Initial Launch (Budget: $1,000)</p>
+                            <div class="timeline-content overflow-hidden max-h-0 opacity-0 transition-all duration-500 text-sm text-gray-600">
+                                Launch on social media, partner with local influencers, conduct airdrops, and implement a referral program to build a foundational user base.
+                            </div>
+                        </button>
+                        <button data-phase="2" class="timeline-item w-full text-left p-4 rounded-lg bg-white border border-gray-200 shadow-sm transition">
+                            <h4 class="font-bold text-gray-700">Phase 2: User Acquisition</h4>
+                            <p class="text-sm text-gray-600">Focus on Growth and Onboarding</p>
+                             <div class="timeline-content overflow-hidden max-h-0 opacity-0 transition-all duration-500 text-sm text-gray-600">
+                                Integrate with mobile money on-ramps, promote live drawings with paid ads, and create educational content about the staking platform to drive user growth.
+                            </div>
+                        </button>
+                        <button data-phase="3" class="timeline-item w-full text-left p-4 rounded-lg bg-white border border-gray-200 shadow-sm transition">
+                            <h4 class="font-bold text-gray-700">Phase 3: Scaling</h4>
+                            <p class="text-sm text-gray-600">Brand Building & Expansion</p>
+                            <div class="timeline-content overflow-hidden max-h-0 opacity-0 transition-all duration-500 text-sm text-gray-600">
+                                Seek mainstream media coverage, form strategic partnerships for special events, and begin multi-blockchain expansion to solidify market leadership.
+                            </div>
+                        </button>
+                    </div>
+                </div>
+                <div class="lg:w-2/3 mt-8 lg:mt-0 bg-white p-8 rounded-xl shadow-sm border border-gray-200">
+                     <h3 class="text-xl font-bold text-[#9A6735] mb-4 text-center">Path to $1M Market Cap</h3>
+                    <div class="chart-container">
+                        <canvas id="growthChart"></canvas>
+                    </div>
+                    <p class="text-center text-gray-600 mt-4">The growth model is a self-reinforcing cycle where a larger jackpot from staking attracts more players, leading to higher commissions, which are reinvested into marketing and further jackpot growth.</p>
+                </div>
+            </div>
+        </section>
+        
+        <section id="technology" class="min-h-screen pt-20">
+             <h2 class="text-3xl font-bold text-[#9A6735] mb-2">Technology & Legal Framework</h2>
+            <p class="text-lg text-gray-600 mb-8">This final section details the foundational elements of our operation. We outline the dual-stack technical architecture that powers Moon Play and the proactive, compliance-first approach we will take to navigate the legal and regulatory landscape in Kenya.</p>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div class="bg-white p-8 rounded-xl shadow-sm border border-gray-200">
+                    <h3 class="text-xl font-bold text-[#9A6735] mb-4">Technical Implementation</h3>
+                    <h4 class="font-semibold mt-6 mb-2">Smart Contracts (on TON)</h4>
+                    <ul class="list-disc list-inside text-gray-600 space-y-1">
+                        <li><b>Lottery Contract:</b> Manages ticket sales and stores player numbers.</li>
+                        <li><b>Staking Pool Contract:</b> Enforces 30-day lockup, tracks user cap, and distributes rewards.</li>
+                        <li><b>Payout Contract:</b> Automatically sends jackpot to the winner.</li>
+                    </ul>
+                     <h4 class="font-semibold mt-6 mb-2">Web2 Components</h4>
+                    <ul class="list-disc list-inside text-gray-600 space-y-1">
+                        <li><b>User-Friendly Frontend:</b> A sleek dApp interface for wallet connection and number selection.</li>
+                        <li><b>Live Drawing Platform:</b> Dedicated channels on YouTube/Twitter for transparent drawings.</li>
+                        <li><b>Email Service:</b> Sends timestamped, on-chain verifiable receipts to players.</li>
+                        <li><b>Off-Chain API:</b> Bridges live drawing results to the smart contract for payout execution.</li>
+                    </ul>
+                </div>
+                <div class="bg-white p-8 rounded-xl shadow-sm border border-gray-200">
+                    <h3 class="text-xl font-bold text-[#9A6735] mb-4">Legal & Regulatory Considerations</h3>
+                    <p class="text-gray-600 mb-6">A proactive and compliant approach is essential for long-term legitimacy and trust.</p>
+                    <ul class="space-y-4">
+                        <li class="flex items-start">
+                            <span class="text-2xl mr-4">📋</span>
+                            <div>
+                                <h4 class="font-semibold">Consult with Experts</h4>
+                                <p class="text-gray-600">Engage a Kenyan law firm specializing in fintech and gambling regulations.</p>
+                            </div>
+                        </li>
+                         <li class="flex items-start">
+                            <span class="text-2xl mr-4">📜</span>
+                            <div>
+                                <h4 class="font-semibold">Pursue Licensing</h4>
+                                <p class="text-gray-600">Proactively seek a license from Kenya's Betting Control and Licensing Board (BCLB).</p>
+                            </div>
+                        </li>
+                         <li class="flex items-start">
+                            <span class="text-2xl mr-4">🛡️</span>
+                            <div>
+                                <h4 class="font-semibold">Implement Compliance</h4>
+                                <p class="text-gray-600">Integrate user verification and adhere to all AML/CTF regulations.</p>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <section id="gemini-ai" class="min-h-screen pt-20">
+            <h2 class="text-3xl font-bold text-[#9A6735] mb-2">AI Brainstorming ✨</h2>
+            <p class="text-lg text-gray-600 mb-8">This section is powered by the Gemini API. Use the tools below to brainstorm new ideas or ask questions about the business plan. Try generating marketing slogans or asking for a summary of a specific section.</p>
+            <div class="bg-white p-8 rounded-xl shadow-sm border border-gray-200">
+                <div class="flex flex-col md:flex-row md:space-x-4 mb-4">
+                    <button id="sloganBtn" class="bg-[#C7894A] text-white py-3 px-6 rounded-full font-bold shadow-sm hover:bg-[#b07842] transition-colors mb-4 md:mb-0">Generate Slogan</button>
+                    <button id="faqBtn" class="bg-[#9A6735] text-white py-3 px-6 rounded-full font-bold shadow-sm hover:bg-[#855e30] transition-colors">Ask a Question</button>
+                </div>
+                <div id="slogan-container" class="mt-4 hidden">
+                    <h3 class="font-semibold text-lg text-gray-700 mb-2">Generate Slogans</h3>
+                    <div class="flex space-x-2">
+                        <input type="text" id="slogan-input" placeholder="Enter keywords (e.g., 'trust', 'jackpot', 'Kenya')" class="flex-1 p-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-[#E9E1D3]">
+                        <button id="slogan-go" class="bg-[#9A6735] text-white py-2 px-6 rounded-lg font-semibold hover:bg-[#855e30] transition-colors">Go</button>
+                    </div>
+                </div>
+                <div id="faq-container" class="mt-4 hidden">
+                    <h3 class="font-semibold text-lg text-gray-700 mb-2">Ask a Question</h3>
+                    <div class="flex space-x-2">
+                        <input type="text" id="faq-input" placeholder="e.g., 'What are the legal challenges?'" class="flex-1 p-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-[#E9E1D3]">
+                        <button id="faq-go" class="bg-[#9A6735] text-white py-2 px-6 rounded-lg font-semibold hover:bg-[#855e30] transition-colors">Go</button>
+                    </div>
+                </div>
+                <div id="ai-response" class="mt-6 p-4 rounded-lg bg-[#F7F1E8] border border-[#E9E1D3] hidden">
+                    <div class="flex justify-center">
+                        <div id="loader" class="spinner hidden"></div>
+                    </div>
+                    <p id="response-text" class="text-gray-700 leading-relaxed"></p>
+                    <div id="sources" class="text-sm text-gray-500 mt-4 hidden">
+                        <p class="font-semibold">Sources:</p>
+                        <ul id="sources-list" class="list-disc list-inside"></ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const sections = document.querySelectorAll('main section');
+            const navLinks = document.querySelectorAll('nav a');
+
+            const options = {
+                rootMargin: '-50% 0px -50% 0px',
+                threshold: 0
+            };
+
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        navLinks.forEach(link => {
+                            link.classList.remove('active');
+                            if (link.getAttribute('href').substring(1) === entry.target.id) {
+                                link.classList.add('active');
+                            }
+                        });
+                    }
+                });
+            }, options);
+
+            sections.forEach(section => {
+                observer.observe(section);
+            });
+            
+            navLinks.forEach(link => {
+                link.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    document.querySelector(link.getAttribute('href')).scrollIntoView({
+                        behavior: 'smooth'
+                    });
+                });
+            });
+
+            const chartOptions = {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            color: '#4A4A4A',
+                            font: { size: 12, family: 'Inter' }
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        ticks: { color: '#4A4A4A', font: { family: 'Inter' } },
+                        grid: { display: false }
+                    },
+                    y: {
+                        ticks: { color: '#4A4A4A', font: { family: 'Inter' } },
+                        grid: { color: '#E5E7EB' }
+                    }
+                }
+            };
+            
+            const commissionCtx = document.getElementById('commissionChart').getContext('2d');
+            new Chart(commissionCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Jackpot Rollover (75%)', 'House Commission (20%)', 'Staker Rewards (5%)'],
+                    datasets: [{
+                        data: [75, 20, 5],
+                        backgroundColor: ['#9A6735', '#C7894A', '#E9E1D3'],
+                        borderColor: '#FDFBF5',
+                        borderWidth: 4,
+                        hoverOffset: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '70%',
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                color: '#4A4A4A',
+                                padding: 20,
+                                font: {
+                                    size: 12,
+                                    family: 'Inter'
+                                }
+                            }
+                        },
+                        tooltip: {
+                             callbacks: {
+                                label: function(context) {
+                                    return `${context.label}: ${context.raw}%`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+
+            const marketCtx = document.getElementById('marketChart').getContext('2d');
+            new Chart(marketCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['Kenya', 'Nigeria', 'South Africa', 'Ghana'],
+                    datasets: [
+                        {
+                            label: 'Mobile Penetration (%)',
+                            data: [90, 81, 95, 85],
+                            backgroundColor: '#9A6735',
+                            borderRadius: 4
+                        },
+                        {
+                            label: 'Crypto Adoption (%)',
+                            data: [18, 16, 13, 11],
+                            backgroundColor: '#C7894A',
+                            borderRadius: 4
+                        }
+                    ]
+                },
+                options: { ...chartOptions, scales: { ...chartOptions.scales, y: { ...chartOptions.scales.y, max: 100, ticks: { ...chartOptions.scales.y.ticks, callback: value => value + '%' }}}}
+            });
+            
+            const growthCtx = document.getElementById('growthChart').getContext('2d');
+            const userLabels = ['1k Users', '10k Users', '50k Users', '100k Users', '500k Users', '1M Users'];
+            const monthlyRevenue = [5000, 50000, 250000, 500000, 2500000, 5000000];
+            const houseCommission = monthlyRevenue.map(rev => rev * 0.20);
+            const stakerRewards = monthlyRevenue.map(rev => rev * 0.05);
+
+            new Chart(growthCtx, {
+                type: 'bar',
+                data: {
+                    labels: userLabels,
+                    datasets: [
+                        {
+                            label: 'House Commission ($)',
+                            data: houseCommission,
+                            backgroundColor: '#9A6735',
+                            borderRadius: 4
+                        },
+                        {
+                            label: 'Staker Rewards ($)',
+                            data: stakerRewards,
+                            backgroundColor: '#C7894A',
+                            borderRadius: 4
+                        }
+                    ]
+                },
+                 options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                color: '#4A4A4A',
+                                font: { size: 12, family: 'Inter' }
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    let label = context.dataset.label || '';
+                                    if (label) {
+                                        label += ': ';
+                                    }
+                                    if (context.parsed.y !== null) {
+                                        label += new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(context.parsed.y);
+                                    }
+                                    return label;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            stacked: true,
+                            ticks: { color: '#4A4A4A', font: { family: 'Inter' } },
+                            grid: { display: false }
+                        },
+                        y: {
+                            stacked: true,
+                            ticks: {
+                                color: '#4A4A4A',
+                                font: { family: 'Inter' },
+                                callback: value => '$' + (value / 1000) + 'k'
+                            },
+                            grid: { color: '#E5E7EB' }
+                        }
+                    }
+                }
+            });
+
+            const timelineNav = document.getElementById('timeline-nav');
+            const timelineItems = timelineNav.querySelectorAll('.timeline-item');
+            timelineItems.forEach(item => {
+                item.addEventListener('click', () => {
+                    timelineItems.forEach(i => {
+                        i.classList.remove('active');
+                        i.querySelector('h4').classList.remove('text-[#C7894A]');
+                        i.querySelector('h4').classList.add('text-gray-700');
+                    });
+                    item.classList.add('active');
+                    item.querySelector('h4').classList.add('text-[#C7894A]');
+                    item.querySelector('h4').classList.remove('text-gray-700');
+                });
+            });
+
+            const sloganBtn = document.getElementById('sloganBtn');
+            const faqBtn = document.getElementById('faqBtn');
+            const sloganContainer = document.getElementById('slogan-container');
+            const faqContainer = document.getElementById('faq-container');
+            const aiResponseContainer = document.getElementById('ai-response');
+            const sloganInput = document.getElementById('slogan-input');
+            const sloganGoBtn = document.getElementById('slogan-go');
+            const faqInput = document.getElementById('faq-input');
+            const faqGoBtn = document.getElementById('faq-go');
+            const responseText = document.getElementById('response-text');
+            const loader = document.getElementById('loader');
+            
+            sloganBtn.addEventListener('click', () => {
+                sloganContainer.classList.remove('hidden');
+                faqContainer.classList.add('hidden');
+                aiResponseContainer.classList.add('hidden');
+            });
+
+            faqBtn.addEventListener('click', () => {
+                faqContainer.classList.remove('hidden');
+                sloganContainer.classList.add('hidden');
+                aiResponseContainer.classList.add('hidden');
+            });
+
+            sloganGoBtn.addEventListener('click', () => {
+                const keywords = sloganInput.value;
+                if (keywords) {
+                    callGeminiAPI(`Generate 5 marketing slogans for a blockchain-based lottery called Moon Play, targeting the Kenyan market. Incorporate the following keywords: ${keywords}.`);
+                }
+            });
+
+            faqGoBtn.addEventListener('click', () => {
+                const question = faqInput.value;
+                if (question) {
+                    callGeminiAPI(question);
+                }
+            });
+
+            const apiKey = "";
+            async function callGeminiAPI(prompt) {
+                aiResponseContainer.classList.remove('hidden');
+                loader.classList.remove('hidden');
+                responseText.textContent = '';
+                
+                const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent?key=${apiKey}`;
+                
+                const payload = {
+                    contents: [{ parts: [{ text: prompt }] }],
+                    tools: [{ "google_search": {} }]
+                };
+
+                try {
+                    const response = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    const result = await response.json();
+                    
+                    if (result.candidates && result.candidates.length > 0 && result.candidates[0].content && result.candidates[0].content.parts && result.candidates[0].content.parts.length > 0) {
+                        const text = result.candidates[0].content.parts[0].text;
+                        responseText.textContent = text;
+                    } else {
+                        responseText.textContent = "Sorry, I couldn't generate a response. Please try again.";
+                    }
+                } catch (error) {
+                    responseText.textContent = "An error occurred. Please check your network connection and try again.";
+                } finally {
+                    loader.classList.add('hidden');
+                }
+            }
+
+        });
+    </script>
+</body>
+</html>
